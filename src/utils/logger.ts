@@ -40,11 +40,11 @@ export const logger = winston.createLogger({
     exitOnError: false,
 });
 
-if (config.isDev) {
-    logger.add(new winston.transports.Console({
-        format: consoleFormat,
-    }));
-}
+// Always log to the console: hosts like Render only show stdout/stderr in their dashboard.
+// Dev gets the readable colored format, production gets JSON.
+logger.add(new winston.transports.Console({
+    format: config.isDev ? consoleFormat : logFormat,
+}));
 
 export const createLogger = (context: string) => {
     return logger.child({ context });
