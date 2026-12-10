@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { AuthService } from '../../core/services/auth.service';
+import { Router } from '@angular/router';
 import { environment } from '../../../environments/environment';
 
 type TaskStatus = 'Pending' | 'In Progress' | 'Completed';
@@ -17,6 +18,7 @@ interface ApiResponse<T> { success: boolean; data: T; message?: string; }
 export class DashboardComponent implements OnInit {
   private auth = inject(AuthService);
   private http = inject(HttpClient);
+  private router = inject(Router);
   private apiUrl = environment.apiUrl + '/tasks';
   currentUser = this.auth.currentUser;
   activeView: 'dashboard' | 'tasks' = 'dashboard';
@@ -93,5 +95,6 @@ export class DashboardComponent implements OnInit {
       error: e => this.error = e.error?.error?.message || 'Unable to delete task.'
     });
   }
+  openAdminUsers(): void { this.router.navigate(['/admin/users']); }
   logout(): void { this.auth.logout(); }
 }

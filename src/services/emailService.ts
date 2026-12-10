@@ -5,25 +5,58 @@ import { InternalError } from '../utils/errors';
 
 const logger = createLogger('EmailService');
 
-// Create reusable transporter
-const transporter = nodemailer.createTransport({
-    host: config.email.host,
-    port: config.email.port,
-    secure: config.email.port === 465,
-    auth: {
-        user: config.email.user,
-        pass: config.email.pass,
-    },
-    // Fail fast instead of hanging ~30s when the SMTP server is unreachable
-    connectionTimeout: 10000,
-    greetingTimeout: 10000,
-    socketTimeout: 15000,
-});
+// Render's free tier blocks outbound SMTP (ports 25/465/587), so when BREVO_API_KEY
+// is set we send through Brevo's HTTPS API (port 443) instead of SMTP.
+const useBrevoApi = Boolean(config.email.brevoApiKey);
 
-// Verify connection on startup
-transporter.verify()
-    .then(() => logger.info('Email service connected'))
-    .catch((error) => logger.error('Email service connection failed', { error }));
+const transporter = useBrevoApi
+    ? null
+    : nodemailer.createTransport({
+        host: config.email.host,
+        port: config.email.port,
+        secure: config.email.port === 465,
+        auth: {
+            user: config.email.user,
+            pass: config.email.pass,
+        },
+        // Fail fast instead of hanging ~30s when the SMTP server is unreachable
+        connectionTimeout: 10000,
+        greetingTimeout: 10000,
+        socketTimeout: 15000,
+    });
+
+if (transporter) {
+    // Verify connection on startup
+    transporter.verify()
+        .then(() => logger.info('Email service connected (SMTP)'))
+        .catch((error) => logger.error('Email service connection failed', { error }));
+} else {
+    logger.info('Email service using Brevo HTTP API');
+}
+
+async function sendViaBrevoApi(options: { to: string; subject: string; html: string }) {
+    const response = await fetch('https://api.brevo.com/v3/smtp/email', {
+        method: 'POST',
+        headers: {
+            'api-key': config.email.brevoApiKey,
+            'content-type': 'application/json',
+            accept: 'application/json',
+        },
+        body: JSON.stringify({
+            sender: { name: 'Your App', email: config.email.from },
+            to: [{ email: options.to }],
+            subject: options.subject,
+            htmlContent: options.html,
+        }),
+        signal: AbortSignal.timeout(15000),
+    });
+
+    const body = (await response.json().catch(() => ({}))) as { messageId?: string; message?: string };
+    if (!response.ok) {
+        throw new Error(`Brevo API ${response.status}: ${body.message ?? response.statusText}`);
+    }
+    return { messageId: body.messageId };
+}
 
 export class EmailService {
     /**
@@ -155,12 +188,14 @@ export class EmailService {
         devLink?: string;
     }) {
         try {
-            const info = await transporter.sendMail({
-                from: `"Your App" <${config.email.from}>`,
-                to: options.to,
-                subject: options.subject,
-                html: options.html,
-            });
+            const info = transporter
+                ? await transporter.sendMail({
+                    from: `"Your App" <${config.email.from}>`,
+                    to: options.to,
+                    subject: options.subject,
+                    html: options.html,
+                })
+                : await sendViaBrevoApi(options);
 
             logger.info('Email sent successfully', {
                 to: options.to,
@@ -169,8 +204,8 @@ export class EmailService {
             });
 
             // For Ethereal, log the preview URL
-            if (config.email.host === 'smtp.ethereal.email') {
-                const previewUrl = nodemailer.getTestMessageUrl(info);
+            if (transporter && config.email.host === 'smtp.ethereal.email') {
+                const previewUrl = nodemailer.getTestMessageUrl(info as nodemailer.SentMessageInfo);
                 logger.info('Ethereal preview URL', { previewUrl });
             }
 

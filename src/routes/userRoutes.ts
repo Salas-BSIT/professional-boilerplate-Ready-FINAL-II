@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { UserController } from '../controllers/userController';
-import { authMiddleware } from '../middleware/auth';
+import { authMiddleware, adminMiddleware } from '../middleware/auth';
 import { validate } from '../middleware/validate';
 import { 
     createUserSchema, 
@@ -15,24 +15,31 @@ export const userRoutes = Router();
 userRoutes.get(
     '/',
     authMiddleware,
+    adminMiddleware,
     validate(paginationQuerySchema, 'query'),
     asyncHandler(UserController.getAll)
 );
 
 userRoutes.get(
     '/:id',
+    authMiddleware,
+    adminMiddleware,
     validate(idParamSchema, 'params'),
     asyncHandler(UserController.getById)
 );
 
 userRoutes.post(
     '/',
+    authMiddleware,
+    adminMiddleware,
     validate(createUserSchema),
     asyncHandler(UserController.create)
 );
 
 userRoutes.put(
     '/:id',
+    authMiddleware,
+    adminMiddleware,
     validate(idParamSchema, 'params'),
     validate(updateUserSchema),
     asyncHandler(UserController.update)
@@ -40,6 +47,8 @@ userRoutes.put(
 
 userRoutes.delete(
     '/:id',
+    authMiddleware,
+    adminMiddleware,
     validate(idParamSchema, 'params'),
     asyncHandler(UserController.delete)
 );

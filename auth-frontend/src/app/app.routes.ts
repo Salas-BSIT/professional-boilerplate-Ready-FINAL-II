@@ -7,6 +7,8 @@ import { ForgotPasswordComponent } from './features/auth/forgot-password/forgot-
 import { ResetPasswordComponent } from './features/auth/forgot-password/reset-password.component';
 import { VerifyEmailComponent } from './features/auth/verify-email/verify-email.component';
 import { DashboardComponent } from './features/dashboard/dashboard.component';
+import { UsersComponent } from './features/admin/users/users.component';
+import { adminGuard } from './core/guards/admin.guard';
 
 export const routes: Routes = [
   {
@@ -22,6 +24,7 @@ export const routes: Routes = [
     ]
   },
   { path: 'dashboard', component: DashboardComponent, canActivate: [authGuard] },
+  { path: 'admin/users', component: UsersComponent, canActivate: [authGuard, adminGuard] },
   { path: '', pathMatch: 'full', redirectTo: 'auth/login' },
   { path: '**', redirectTo: 'auth/login' }
 ];

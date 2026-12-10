@@ -901,3 +901,19 @@ OPENAI_MODEL=gpt-4o-mini
 ```
 
 Keep the API key private. Do not commit it to a public repository or place it in Angular frontend environment files. The key is read only by the backend. Task titles and descriptions are sent to OpenAI only when the signed-in user clicks **Summarize with AI**. If no key is configured, task CRUD continues to work and the summary endpoint returns a clear configuration message.
+
+## Admin User Management
+
+The Angular application includes an administrator-only **Users** page at `/admin/users`. Administrators can view and search accounts, create users, edit account details, activate/deactivate accounts, and delete accounts. The page uses the existing dashboard styling.
+
+### Enable administrator access
+
+1. Run the new user-role migration:
+   ```bash
+   npm run migration:run
+   ```
+2. The migration adds a `role` column (default `user`) and promotes the existing `admin@example.com` development seed account to `admin`, if that account exists.
+3. If you use the project seeder, run `npm run seed` after migrations. The development seed admin credentials are defined in `src/seeds/userSeeder.ts`; change them before using the application outside local development.
+4. Sign in with an account whose database `role` is `admin`. The dashboard will show the Users navigation item.
+
+All `/api/users` endpoints now require a valid authenticated administrator. The backend checks the current database role on each request; hiding the UI or changing browser-side state does not grant access. Public registration always creates a `user` account, and the user update schema does not permit self-assignment of the admin role.

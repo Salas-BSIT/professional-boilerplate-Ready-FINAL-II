@@ -11,6 +11,7 @@ export interface User {
    name: string;
    email: string;
    isActive: boolean;
+   role: 'user' | 'admin';
    age?: number | null;
    createdAt: string;
 }

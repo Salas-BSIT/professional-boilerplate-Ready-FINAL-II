@@ -15,10 +15,12 @@ const envSchema = Joi.object({
     JWT_SECRET: Joi.string().min(32).required(),
     JWT_EXPIRES_IN: Joi.string().default('24h'),
     FRONTEND_URL: Joi.string().uri().required(),
-    SMTP_HOST: Joi.string().required(),
+    BREVO_API_KEY: Joi.string().allow('').default(''),
+    // SMTP settings are only required when BREVO_API_KEY is not set
+    SMTP_HOST: Joi.when('BREVO_API_KEY', { is: Joi.string().min(1).required(), then: Joi.string().allow('').default(''), otherwise: Joi.string().required() }),
     SMTP_PORT: Joi.number().port().default(587),
-    SMTP_USER: Joi.string().required(),
-    SMTP_PASS: Joi.string().allow('').required(),
+    SMTP_USER: Joi.when('BREVO_API_KEY', { is: Joi.string().min(1).required(), then: Joi.string().allow('').default(''), otherwise: Joi.string().required() }),
+    SMTP_PASS: Joi.string().allow('').default(''),
     EMAIL_FROM: Joi.string().email().required(),
     OPENAI_API_KEY: Joi.string().allow('').default(''),
     OPENAI_MODEL: Joi.string().default('gpt-4o-mini'),
@@ -53,6 +55,7 @@ export const config = {
         port: env.SMTP_PORT as number,
         user: env.SMTP_USER as string,
         pass: env.SMTP_PASS as string,
+        brevoApiKey: env.BREVO_API_KEY as string,
         from: env.EMAIL_FROM as string,
     },
     ai: {

@@ -1,0 +1,18 @@
+:host { display:block; }
+.admin-welcome { display:flex; align-items:center; justify-content:space-between; gap:20px; }
+.admin-welcome h2 { margin:0 0 8px; }
+.admin-welcome p { margin:0; }
+.eyebrow { color:#667eea !important; font-size:10px !important; font-weight:700; letter-spacing:1.2px; margin-bottom:8px !important; }
+.admin-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; }
+.stat-card { margin-bottom:24px; padding:20px 24px; }
+.stat-card span { display:block; color:#718096; font-size:12px; margin-bottom:8px; }
+.stat-card strong { color:#2d3748; font-size:25px; }
+.user-form-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.admin-controls { justify-content:flex-end; }
+.role-label,.account-status { display:inline-block; padding:4px 9px; border-radius:20px; background:#edf2f7; color:#4a5568; font-size:11px; text-transform:capitalize; }
+.role-label.admin-role { color:#4c51bf; background:#e9eaff; }
+.account-status { color:#276749; background:#c6f6d5; }
+.account-status.inactive { color:#9b2c2c; background:#fed7d7; }
+.row-actions button { margin-bottom:4px; }
+@media(max-width:700px) { .admin-stats { gap:10px; } .stat-card { padding:16px; } }
+@media(max-width:480px) { .admin-welcome { align-items:flex-start; flex-direction:column; } .admin-stats { grid-template-columns:1fr; gap:0; } .user-form-grid { grid-template-columns:1fr; } .row-actions { white-space:normal; min-width:130px; } }

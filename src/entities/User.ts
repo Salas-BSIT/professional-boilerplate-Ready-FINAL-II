@@ -24,6 +24,9 @@ export class User {
     @Column({ length: 255, select: false })
     password!: string;
 
+    @Column({ type: 'varchar', length: 20, default: 'user' })
+    role!: 'user' | 'admin';
+
     @Column({ default: true })
     isActive!: boolean;
 

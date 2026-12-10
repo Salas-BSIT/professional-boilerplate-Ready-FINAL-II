@@ -5,10 +5,11 @@
       <nav class="top-nav" aria-label="Main navigation">
         <button [class.active]="activeView === 'dashboard'" (click)="showOverview()">Overview</button>
         <button [class.active]="activeView === 'tasks'" (click)="showTasks()">Tasks</button>
+        @if (currentUser()?.role === 'admin') { <button type="button" (click)="openAdminUsers()">Users</button> }
       </nav>
     </div>
     <div class="user-info">
-      @if (currentUser(); as user) { <span>{{ user.name }} · User</span> }
+      @if (currentUser(); as user) { <span>{{ user.name }} · {{ user.role || 'User' }}</span> }
       <button type="button" (click)="logout()" class="btn btn-secondary logout-btn">Logout</button>
     </div>
   </header>
@@ -19,7 +20,7 @@
         <h2>Welcome to Your Dashboard</h2>
         @if (currentUser(); as user) {
           <p>You are logged in as <strong>{{ user.email }}</strong></p>
-          <p>Role: <strong>User</strong></p>
+          <p>Role: <strong>{{ user.role || 'User' }}</strong></p>
           <p>Age: {{ user.age ?? 'Not provided' }}</p>
           <p>Account created: {{ user.createdAt | date:'medium' }}</p>
         }

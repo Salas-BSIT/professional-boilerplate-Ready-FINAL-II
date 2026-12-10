@@ -2,6 +2,9 @@ import { Request, Response, NextFunction } from 'express';
 import { AuthService } from '../services/authService';
 import { UnauthorizedError } from '../utils/errors';
 import { createLogger } from '../utils/logger';
+import { AppDataSource } from '../config/data-source';
+import { User } from '../entities/User';
+import { ForbiddenError } from '../utils/errors';
 
 const logger = createLogger('AuthMiddleware');
 
@@ -72,3 +75,19 @@ try {
     }
 }
 };    
+
+/** Restrict user-management endpoints to accounts with an admin role. */
+export const adminMiddleware = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        if (!req.user) throw new UnauthorizedError('Authentication required');
+        const user = await AppDataSource.getRepository(User).findOne({
+            where: { id: req.user.userId },
+            select: { id: true, role: true, isActive: true },
+        });
+        if (!user || !user.isActive) throw new UnauthorizedError('User account is unavailable');
+        if (user.role !== 'admin') throw new ForbiddenError('Administrator access required');
+        next();
+    } catch (error) {
+        next(error);
+    }
+};
